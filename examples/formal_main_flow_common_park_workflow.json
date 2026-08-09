@@ -1,0 +1,327 @@
+{
+  "workflow_id": "formal_main_flow_common_park",
+  "entry": "requirement_intake",
+  "max_stage_runs": 24,
+  "metadata": {
+    "purpose": "Formal WorkflowEngine main flow with common-park isolated dogfood."
+  },
+  "stages": {
+    "requirement_intake": {
+      "role": "product_manager",
+      "runner": "requirement_intake",
+      "sandbox": "read_only",
+      "outputs": ["requirement_intake_result", "requirement_snapshot"],
+      "allowed_artifact_schemas": ["requirement_intake_result", "requirement_snapshot"],
+      "on": {"success": "context_memory", "failed": "blocked"}
+    },
+    "context_memory": {
+      "role": "context_builder",
+      "runner": "context_memory",
+      "sandbox": "read_only",
+      "inputs": ["requirement_intake-requirement_snapshot"],
+      "outputs": ["context_memory"],
+      "allowed_artifact_schemas": ["context_memory"],
+      "on": {"success": "code_investigation", "failed": "blocked"}
+    },
+    "code_investigation": {
+      "role": "investigator",
+      "runner": "code_investigation",
+      "sandbox": "read_only",
+      "inputs": ["requirement_intake-requirement_snapshot", "context_memory-context_memory"],
+      "outputs": ["code_investigation", "blocked_report"],
+      "allowed_artifact_schemas": ["code_investigation", "blocked_report"],
+      "on": {"success": "change_plan", "failed": "blocked"}
+    },
+    "change_plan": {
+      "role": "change_planner",
+      "runner": "change_plan",
+      "sandbox": "read_only",
+      "inputs": ["requirement_intake-requirement_snapshot", "code_investigation-code_investigation"],
+      "outputs": ["change_plan"],
+      "allowed_artifact_schemas": ["change_plan"],
+      "on": {"success": "delivery_router", "failed": "blocked"}
+    },
+    "delivery_router": {
+      "role": "delivery_router",
+      "runner": "delivery_router",
+      "sandbox": "read_only",
+      "inputs": ["change_plan-change_plan"],
+      "outputs": ["delivery_plan"],
+      "allowed_artifact_schemas": ["delivery_plan"],
+      "on": {"success": "execution_plan", "failed": "blocked"}
+    },
+    "execution_plan": {
+      "role": "execution_planner",
+      "runner": "execution_plan",
+      "sandbox": "read_only",
+      "inputs": ["change_plan-change_plan", "delivery_router-delivery_plan"],
+      "outputs": ["execution_plan"],
+      "allowed_artifact_schemas": ["execution_plan"],
+      "on": {"success": "approval_request", "failed": "blocked"}
+    },
+    "approval_request": {
+      "role": "approver",
+      "runner": "approval_request",
+      "sandbox": "read_only",
+      "inputs": ["execution_plan-execution_plan"],
+      "outputs": ["approval_request"],
+      "allowed_artifact_schemas": ["approval_request"],
+      "on": {"success": "human_approval", "failed": "blocked"}
+    },
+    "human_approval": {
+      "role": "approver",
+      "runner": "human_approval",
+      "sandbox": "read_only",
+      "inputs": ["approval_request-approval_request"],
+      "outputs": ["approval_pending", "human_approval_record"],
+      "allowed_artifact_schemas": ["approval_pending", "human_approval_record"],
+      "on": {"success": "approval_decision", "failed": "blocked"}
+    },
+    "approval_decision": {
+      "role": "approver",
+      "runner": "approval_decision",
+      "sandbox": "read_only",
+      "inputs": ["approval_request-approval_request", "human_approval-human_approval_record"],
+      "outputs": ["approval_decision", "blocked_report"],
+      "allowed_artifact_schemas": ["approval_decision", "blocked_report"],
+      "on": {"success": "execution_gate", "failed": "blocked"}
+    },
+    "execution_gate": {
+      "role": "executor",
+      "runner": "execution_gate",
+      "sandbox": "read_only",
+      "inputs": ["approval_request-approval_request", "approval_decision-approval_decision", "delivery_router-delivery_plan"],
+      "outputs": ["execution_gate", "execution_failure_report", "recovery_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["execution_gate", "execution_failure_report", "recovery_plan", "blocked_report"],
+      "on": {"success": "safe_workspace_write", "failed": "negative_final"}
+    },
+    "safe_workspace_write": {
+      "role": "workspace_writer",
+      "runner": "safe_workspace_write",
+      "sandbox": "workspace_write",
+      "inputs": ["code_investigation-code_investigation", "execution_gate-execution_gate"],
+      "outputs": ["safe_workspace_write", "blocked_report"],
+      "allowed_artifact_schemas": ["safe_workspace_write", "blocked_report"],
+      "on": {"success": "local_validation", "failed": "blocked"}
+    },
+    "local_validation": {
+      "role": "validator",
+      "runner": "local_validation",
+      "sandbox": "local_validation",
+      "inputs": ["code_investigation-code_investigation", "safe_workspace_write-safe_workspace_write"],
+      "outputs": ["local_validation_result"],
+      "allowed_artifact_schemas": ["local_validation_result"],
+      "on": {"success": "rollback_verification", "failed": "failure_recovery"}
+    },
+    "reviewer": {
+      "role": "reviewer",
+      "runner": "reviewer",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "execution_gate-execution_gate",
+        "safe_workspace_write-safe_workspace_write",
+        "local_validation-local_validation_result",
+        "rollback_verification-rollback_verification"
+      ],
+      "outputs": ["reviewer_report"],
+      "allowed_artifact_schemas": ["reviewer_report"],
+      "on": {"success": "final_safe_conclusion", "failed": "failure_recovery"}
+    },
+    "failure_recovery": {
+      "role": "recovery_planner",
+      "runner": "failure_recovery",
+      "sandbox": "read_only",
+      "inputs": ["execution_gate-execution_gate"],
+      "outputs": ["failure_recovery_report"],
+      "allowed_artifact_schemas": ["failure_recovery_report"],
+      "on": {"success": "rollback_verification", "failed": "blocked"}
+    },
+    "rollback_verification": {
+      "role": "validator",
+      "runner": "rollback_verification",
+      "sandbox": "local_validation",
+      "inputs": ["safe_workspace_write-safe_workspace_write"],
+      "outputs": ["rollback_verification"],
+      "allowed_artifact_schemas": ["rollback_verification"],
+      "on": {"success": "reviewer", "failed": "blocked"}
+    },
+    "negative_final": {
+      "role": "reviewer",
+      "runner": "negative_final",
+      "sandbox": "read_only",
+      "inputs": ["execution_gate-execution_failure_report", "execution_gate-recovery_plan", "execution_gate-execution_gate"],
+      "outputs": ["reviewer_report", "final_safe_conclusion"],
+      "allowed_artifact_schemas": ["reviewer_report", "final_safe_conclusion"],
+      "on": {"success": "negative_lifecycle_timeline", "failed": "blocked"}
+    },
+    "final_safe_conclusion": {
+      "role": "reporter",
+      "runner": "final_safe_conclusion",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "human_approval-human_approval_record",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "safe_workspace_write-safe_workspace_write",
+        "local_validation-local_validation_result",
+        "rollback_verification-rollback_verification",
+        "reviewer-reviewer_report"
+      ],
+      "outputs": ["final_safe_conclusion", "artifact_manifest"],
+      "allowed_artifact_schemas": ["final_safe_conclusion", "artifact_manifest"],
+      "on": {"success": "lifecycle_timeline", "failed": "blocked"}
+    },
+    "lifecycle_timeline": {
+      "role": "reporter",
+      "runner": "lifecycle_timeline",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "human_approval-human_approval_record",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "safe_workspace_write-safe_workspace_write",
+        "local_validation-local_validation_result",
+        "rollback_verification-rollback_verification",
+        "reviewer-reviewer_report",
+        "final_safe_conclusion-final_safe_conclusion"
+      ],
+      "outputs": ["lifecycle_timeline"],
+      "allowed_artifact_schemas": ["lifecycle_timeline"],
+      "on": {"success": "task_lifecycle_report", "failed": "blocked"}
+    },
+    "task_lifecycle_report": {
+      "role": "reporter",
+      "runner": "task_lifecycle_report",
+      "sandbox": "read_only",
+      "inputs": [
+        "lifecycle_timeline-lifecycle_timeline",
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "safe_workspace_write-safe_workspace_write",
+        "local_validation-local_validation_result",
+        "rollback_verification-rollback_verification",
+        "reviewer-reviewer_report",
+        "final_safe_conclusion-final_safe_conclusion"
+      ],
+      "outputs": ["task_lifecycle_report"],
+      "allowed_artifact_schemas": ["task_lifecycle_report"],
+      "on": {"success": "evidence_manifest", "failed": "blocked"}
+    },
+    "evidence_manifest": {
+      "role": "reporter",
+      "runner": "evidence_manifest",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "human_approval-human_approval_record",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "safe_workspace_write-safe_workspace_write",
+        "local_validation-local_validation_result",
+        "rollback_verification-rollback_verification",
+        "reviewer-reviewer_report",
+        "final_safe_conclusion-final_safe_conclusion",
+        "lifecycle_timeline-lifecycle_timeline",
+        "task_lifecycle_report-task_lifecycle_report"
+      ],
+      "outputs": ["artifact_manifest"],
+      "allowed_artifact_schemas": ["artifact_manifest"],
+      "on": {"success": "done", "failed": "blocked"}
+    },
+    "negative_lifecycle_timeline": {
+      "role": "reporter",
+      "runner": "negative_lifecycle_timeline",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "human_approval-human_approval_record",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "execution_gate-execution_failure_report",
+        "execution_gate-recovery_plan",
+        "negative_final-reviewer_report",
+        "negative_final-final_safe_conclusion"
+      ],
+      "outputs": ["lifecycle_timeline"],
+      "allowed_artifact_schemas": ["lifecycle_timeline"],
+      "on": {"success": "negative_task_lifecycle_report", "failed": "blocked"}
+    },
+    "negative_task_lifecycle_report": {
+      "role": "reporter",
+      "runner": "negative_task_lifecycle_report",
+      "sandbox": "read_only",
+      "inputs": [
+        "negative_lifecycle_timeline-lifecycle_timeline",
+        "execution_gate-execution_failure_report",
+        "execution_gate-recovery_plan",
+        "negative_final-reviewer_report",
+        "negative_final-final_safe_conclusion"
+      ],
+      "outputs": ["task_lifecycle_report"],
+      "allowed_artifact_schemas": ["task_lifecycle_report"],
+      "on": {"success": "negative_evidence_manifest", "failed": "blocked"}
+    },
+    "negative_evidence_manifest": {
+      "role": "reporter",
+      "runner": "negative_evidence_manifest",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_intake-requirement_snapshot",
+        "context_memory-context_memory",
+        "code_investigation-code_investigation",
+        "change_plan-change_plan",
+        "delivery_router-delivery_plan",
+        "execution_plan-execution_plan",
+        "approval_request-approval_request",
+        "human_approval-human_approval_record",
+        "approval_decision-approval_decision",
+        "execution_gate-execution_gate",
+        "execution_gate-execution_failure_report",
+        "execution_gate-recovery_plan",
+        "negative_final-reviewer_report",
+        "negative_final-final_safe_conclusion",
+        "negative_lifecycle_timeline-lifecycle_timeline",
+        "negative_task_lifecycle_report-task_lifecycle_report"
+      ],
+      "outputs": ["artifact_manifest"],
+      "allowed_artifact_schemas": ["artifact_manifest"],
+      "on": {"success": "blocked", "failed": "blocked"}
+    },
+    "blocked": {"terminal": true, "status": "failed"},
+    "done": {"terminal": true, "status": "completed"}
+  }
+}

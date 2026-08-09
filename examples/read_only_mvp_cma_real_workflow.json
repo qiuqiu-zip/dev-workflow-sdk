@@ -1,0 +1,41 @@
+{
+  "entry": "plan",
+  "max_stage_runs": 4,
+  "metadata": {
+    "purpose": "Real Codex SDK read-only handoff example for the Read-only MVP chain. Run only after explicit user confirmation because it can consume Codex usage.",
+    "real_codex_call_requires": "Explicit user authorization, installed optional extra, authentication, --use-python-sdk, --allow-external-api, and read_only sandbox.",
+    "default_safety": "The local run-readonly-mvp command stays fake/local unless real-mode flags are explicitly provided."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "deterministic_planner",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot"],
+      "outputs": ["investigation_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["investigation_plan", "blocked_report"],
+      "on": {
+        "success": "investigate",
+        "failed": "needs_human"
+      }
+    },
+    "investigate": {
+      "role": "investigator",
+      "runner": "codex_readonly",
+      "sandbox": "read_only",
+      "requires_external_api": true,
+      "inputs": ["requirement_snapshot", "plan-investigation_plan"],
+      "outputs": ["code_investigation", "blocked_report", "incomplete_report"],
+      "allowed_artifact_schemas": ["code_investigation", "blocked_report", "incomplete_report"],
+      "on": {
+        "success": "done",
+        "failed": "needs_human"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}

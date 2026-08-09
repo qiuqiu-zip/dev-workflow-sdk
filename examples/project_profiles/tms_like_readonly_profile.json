@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "template_id": "tms-like-readonly-profile",
+  "profile_source": "sanitized_template",
+  "project_id": "tms-like-service",
+  "project_name": "TMS-like Service",
+  "project_kind": "tms",
+  "workspace_root": "<LOCAL_TMS_LIKE_WORKSPACE_ROOT>",
+  "execution_mode": "blocked",
+  "safe_execution_enabled": false,
+  "allowed_read_paths": [
+    "./"
+  ],
+  "allowed_write_paths": [],
+  "marker_requirements": [
+    "pom.xml",
+    "src/main/java"
+  ],
+  "default_forbidden_write_paths": [
+    ".git/",
+    ".env",
+    "secrets/",
+    "credentials/",
+    "config/prod/",
+    "deploy/",
+    "deployment/",
+    "target/",
+    "migrations/",
+    "scripts/deploy",
+    "src/main/resources/prod/",
+    "src/main/resources/application-prod",
+    "src/main/java/"
+  ],
+  "validation_policy_draft": {
+    "mode": "readonly_only",
+    "required_checks": [
+      "workspace_root_exists",
+      "project_marker_evidence",
+      "forbidden_path_review"
+    ],
+    "real_business_write": false,
+    "requires_explicit_future_safe_profile": true
+  },
+  "usage": {
+    "bind_command": "agent-workflow project-registry-bind --registry <REGISTRY_JSON> --project-id tms-like-service --workspace-id tms-like-readonly --workspace-root <LOCAL_TMS_LIKE_WORKSPACE_ROOT> --readonly-profile --project-kind tms",
+    "validate_command": "agent-workflow project-registry-validate --registry <REGISTRY_JSON> --project-id tms-like-service --json"
+  },
+  "safety_notes": [
+    "This template is sanitized and must not contain production paths, credentials, secret values, cookies, or source snippets.",
+    "Readonly profile registration supports identification and planning only.",
+    "This profile does not authorize workspace_write, approve, resume, commit, or push."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "delivery-code-source",
+  "artifact_id": "requirement_snapshot",
+  "stage_id": "input",
+  "name": "requirement_snapshot",
+  "kind": "requirement_snapshot",
+  "schema": "requirement_snapshot",
+  "content": {
+    "source": "fixture",
+    "summary": "Add interface and modify code for user validation.",
+    "requirement_details": "Add interface validation logic and modify code in UserService.",
+    "acceptance_criteria": [
+      "Run UserServiceTest"
+    ],
+    "feature_keywords": [
+      "modify code",
+      "add interface"
+    ]
+  },
+  "metadata": {}
+}

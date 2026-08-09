@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "template_id": "cstar-rtms-web-like-readonly-profile",
+  "profile_source": "sanitized_template",
+  "project_id": "cstar-rtms-web-like",
+  "project_name": "cstar-rtms-web-like Frontend",
+  "project_kind": "cstar-rtms-web",
+  "workspace_root": "<LOCAL_CSTAR_RTMS_WEB_LIKE_WORKSPACE_ROOT>",
+  "execution_mode": "blocked",
+  "safe_execution_enabled": false,
+  "allowed_read_paths": [
+    "./"
+  ],
+  "allowed_write_paths": [],
+  "marker_requirements": [
+    "package.json",
+    "src",
+    "public/config"
+  ],
+  "default_forbidden_write_paths": [
+    ".git/",
+    ".env",
+    "secrets/",
+    "credentials/",
+    "config/prod/",
+    "deploy/",
+    "deployment/",
+    "dist/",
+    "build/",
+    "public/config/",
+    "src/",
+    "vue.config"
+  ],
+  "validation_policy_draft": {
+    "mode": "readonly_only",
+    "required_checks": [
+      "workspace_root_exists",
+      "project_marker_evidence",
+      "forbidden_path_review"
+    ],
+    "real_business_write": false,
+    "requires_explicit_future_safe_profile": true
+  },
+  "usage": {
+    "bind_command": "agent-workflow project-registry-bind --registry <REGISTRY_JSON> --project-id cstar-rtms-web-like --workspace-id cstar-rtms-web-like-readonly --workspace-root <LOCAL_CSTAR_RTMS_WEB_LIKE_WORKSPACE_ROOT> --readonly-profile --project-kind cstar-rtms-web",
+    "validate_command": "agent-workflow project-registry-validate --registry <REGISTRY_JSON> --project-id cstar-rtms-web-like --json"
+  },
+  "safety_notes": [
+    "This template is sanitized and must not contain production paths, credentials, secret values, cookies, or source snippets.",
+    "Readonly profile registration supports identification and planning only.",
+    "This profile does not authorize workspace_write, approve, resume, commit, or push."
+  ]
+}

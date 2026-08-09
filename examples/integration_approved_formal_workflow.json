@@ -1,0 +1,113 @@
+{
+  "workflow_id": "integration-approved-formal",
+  "entry": "detect_conflict",
+  "stages": {
+    "detect_conflict": {
+      "role": "integrator",
+      "runner": "integration_conflict_check",
+      "sandbox": "read_only",
+      "outputs": [
+        "integration_conflict_report",
+        "revalidation_request",
+        "approval_invalidation_report",
+        "integration_execution_gate_report"
+      ],
+      "on": {
+        "success": "done",
+        "needs_human": "waiting_approval"
+      }
+    },
+    "waiting_approval": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "validate_approval": {
+      "role": "integrator",
+      "runner": "integration_approval_validate",
+      "sandbox": "read_only",
+      "inputs": [
+        "detect_conflict-integration_conflict_report",
+        "integration_resolution_proposal-integration_resolution_proposal",
+        "integration_approval_decision-approval_decision"
+      ],
+      "outputs": [
+        "integration_approval_validation_result"
+      ],
+      "on": {
+        "success": "revalidate"
+      }
+    },
+    "revalidate": {
+      "role": "validator",
+      "runner": "integration_revalidation_check",
+      "sandbox": "local_validation",
+      "inputs": [
+        "detect_conflict-integration_conflict_report",
+        "integration_approval_decision-approval_decision",
+        "integration_approved_patch-integration_approved_patch",
+        "integration_revalidation_spec-integration_revalidation_spec"
+      ],
+      "outputs": [
+        "integration_revalidation_result",
+        "integration_revalidation_check_result"
+      ],
+      "on": {
+        "success": "authorize"
+      }
+    },
+    "authorize": {
+      "role": "integrator",
+      "runner": "integration_authorization_issue",
+      "sandbox": "read_only",
+      "inputs": [
+        "detect_conflict-integration_conflict_report",
+        "integration_approval-approval_request",
+        "integration_approval_decision-approval_decision",
+        "integration_approved_patch-integration_approved_patch",
+        "revalidate-integration_revalidation_result"
+      ],
+      "outputs": [
+        "integration_execution_authorization"
+      ],
+      "on": {
+        "success": "integrate"
+      }
+    },
+    "integrate": {
+      "role": "integrator",
+      "runner": "integration_executor",
+      "sandbox": "workspace_write",
+      "inputs": [
+        "detect_conflict-integration_conflict_report",
+        "authorize-integration_execution_authorization",
+        "integration_approved_patch-integration_approved_patch"
+      ],
+      "outputs": [
+        "integration_execution_authorization",
+        "integration_execution_result"
+      ],
+      "on": {
+        "success": "post_validate"
+      }
+    },
+    "post_validate": {
+      "role": "validator",
+      "runner": "integration_post_validate",
+      "sandbox": "read_only",
+      "inputs": [
+        "integrate-integration_execution_result",
+        "authorize-integration_execution_authorization"
+      ],
+      "outputs": [
+        "integration_execution_authorization",
+        "post_integration_validation_result"
+      ],
+      "on": {
+        "success": "done"
+      }
+    },
+    "done": {
+      "terminal": true
+    }
+  }
+}

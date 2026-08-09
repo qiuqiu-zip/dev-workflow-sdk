@@ -1,0 +1,21 @@
+Task card:
+- task_id/session_id: readonly-demo-1 / readonly-demo
+- current_stage/checkpoint: human_approval
+- workspace_write_performed=false
+- safety_state:
+- approval_state:
+- artifact_count:
+- change_plan:
+- blockers/risks:
+- next_actions:
+Approval safety summary:
+- current_run_root: <RUN_ROOT>
+- current_task_id: readonly-demo-1
+- current_stage/checkpoint: human_approval
+- safe_execution_enabled=true
+- fixture_common_park_fake=true
+chat
+HumanApproval
+safe_project_policy
+rejected
+workspace_write_performed=false

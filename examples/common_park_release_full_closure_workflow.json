@@ -1,0 +1,121 @@
+{
+  "entry": "change_plan",
+  "max_stage_runs": 10,
+  "metadata": {
+    "fixture": "common_park_release",
+    "business_repository_write": false,
+    "purpose": "Release-readiness full-closure fixture for common-park validation only."
+  },
+  "stages": {
+    "change_plan": {
+      "role": "change_planner",
+      "runner": "change_planner",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot", "investigate-code_investigation"],
+      "outputs": ["change_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["change_plan", "blocked_report"],
+      "on": {
+        "success": "human_approval",
+        "failed": "blocked"
+      }
+    },
+    "human_approval": {
+      "role": "approver",
+      "runner": "human_approval",
+      "sandbox": "read_only",
+      "inputs": ["change_plan-change_plan"],
+      "outputs": ["human_approval_record"],
+      "allowed_artifact_schemas": ["human_approval_record"],
+      "metadata": {
+        "approved": true,
+        "approved_scope": "common_park_release_fixture"
+      },
+      "on": {
+        "success": "workspace_write"
+      }
+    },
+    "workspace_write": {
+      "role": "workspace_writer",
+      "runner": "workspace_write",
+      "sandbox": "workspace_write",
+      "inputs": ["change_plan-change_plan", "human_approval-human_approval_record"],
+      "outputs": ["safe_project_policy", "workspace_write_plan", "workspace_write_result", "rollback_plan", "blocked_report", "resume_state"],
+      "allowed_artifact_schemas": ["safe_project_policy", "workspace_write_plan", "workspace_write_result", "rollback_plan", "blocked_report", "resume_state"],
+      "metadata": {
+        "mode": "fake"
+      },
+      "on": {
+        "success": "local_validation",
+        "failed": "blocked"
+      }
+    },
+    "local_validation": {
+      "role": "validator",
+      "runner": "local_validation",
+      "sandbox": "read_only",
+      "inputs": ["workspace_write-workspace_write_result"],
+      "outputs": ["local_validation_result", "blocked_report", "resume_state"],
+      "allowed_artifact_schemas": ["local_validation_result", "blocked_report", "resume_state"],
+      "metadata": {
+        "checks": [
+          {"name": "sdk_schema_validation", "status": "pass"},
+          {"name": "human_approval_gate", "status": "pass"},
+          {"name": "common_park_fixture_scope", "status": "pass"}
+        ]
+      },
+      "on": {
+        "success": "flow_validation",
+        "failed": "blocked"
+      }
+    },
+    "flow_validation": {
+      "role": "flow_validator",
+      "runner": "browser_or_flow_validation",
+      "sandbox": "read_only",
+      "inputs": ["local_validation-local_validation_result"],
+      "outputs": ["flow_validation_result"],
+      "allowed_artifact_schemas": ["flow_validation_result"],
+      "on": {
+        "success": "reviewer_gate"
+      }
+    },
+    "reviewer_gate": {
+      "role": "reviewer",
+      "runner": "reviewer_gate",
+      "sandbox": "read_only",
+      "inputs": [
+        "change_plan-change_plan",
+        "workspace_write-workspace_write_result",
+        "local_validation-local_validation_result",
+        "flow_validation-flow_validation_result"
+      ],
+      "outputs": ["review_findings"],
+      "allowed_artifact_schemas": ["review_findings"],
+      "on": {
+        "success": "final_safe_conclusion"
+      }
+    },
+    "final_safe_conclusion": {
+      "role": "reporter",
+      "runner": "final_safe_conclusion",
+      "sandbox": "read_only",
+      "inputs": [
+        "reviewer_gate-review_findings",
+        "workspace_write-workspace_write_result",
+        "local_validation-local_validation_result",
+        "flow_validation-flow_validation_result"
+      ],
+      "outputs": ["final_safe_conclusion", "blocked_report", "resume_state"],
+      "allowed_artifact_schemas": ["final_safe_conclusion", "blocked_report", "resume_state"],
+      "on": {
+        "success": "done",
+        "failed": "blocked"
+      }
+    },
+    "blocked": {
+      "terminal": true,
+      "status": "failed"
+    },
+    "done": {}
+  }
+}

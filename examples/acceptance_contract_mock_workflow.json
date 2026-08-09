@@ -1,0 +1,79 @@
+{
+  "entry": "plan",
+  "max_stage_runs": 6,
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["plan"],
+      "allowed_artifact_schemas": ["investigation_plan"],
+      "on": {
+        "success": "execute"
+      }
+    },
+    "execute": {
+      "role": "executor",
+      "runner": "mock",
+      "sandbox": "workspace_write",
+      "inputs": ["plan-plan"],
+      "outputs": ["implementation_result"],
+      "allowed_artifact_schemas": ["implementation_result"],
+      "on": {
+        "success": "accept"
+      }
+    },
+    "accept": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["execute-implementation_result"],
+      "outputs": ["acceptance_result"],
+      "allowed_artifact_schemas": ["acceptance_result"],
+      "metadata": {
+        "mock_acceptance_status": "accepted"
+      },
+      "acceptance": {
+        "result_artifact": "acceptance_result",
+        "contract": {
+          "contract_id": "implementation-contract",
+          "requester_role": "planner",
+          "supplier_role": "executor",
+          "acceptor_role": "reviewer",
+          "deliverable_artifacts": ["execute-implementation_result"],
+          "deliverable_schemas": ["implementation_result"],
+          "acceptance_criteria": ["must satisfy the approved change plan"],
+          "revision_schema": "revision_request",
+          "max_revision_rounds": 2
+        },
+        "on_accepted": "final_report",
+        "on_needs_revision": "repair_loop",
+        "on_rejected": "human_review",
+        "on_needs_human": "human_review"
+      }
+    },
+    "repair_loop": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "human_review": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "final_report": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["accept-acceptance_result"],
+      "outputs": ["final_report"],
+      "allowed_artifact_schemas": ["final_report"],
+      "on": {
+        "success": "done"
+      }
+    },
+    "done": {}
+  }
+}

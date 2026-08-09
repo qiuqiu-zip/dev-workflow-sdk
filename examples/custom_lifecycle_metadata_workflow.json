@@ -1,0 +1,26 @@
+{
+  "entry": "customer_sync",
+  "max_stage_runs": 5,
+  "metadata": {
+    "fixture": "custom_lifecycle_metadata",
+    "business_repository_write": false
+  },
+  "stages": {
+    "customer_sync": {
+      "role": "executor",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["sync"],
+      "metadata": {
+        "lifecycle_event_start": "CUSTOMER_SYNC_STARTED",
+        "lifecycle_event_complete": "CUSTOMER_SYNC_COMPLETED",
+        "domain_stage": "customer_sync",
+        "summary_template": "Customer sync completed"
+      },
+      "on": {
+        "success": "done"
+      }
+    },
+    "done": {}
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "template_id": "fixture-safe-write-profile",
+  "profile_source": "sanitized_fixture_template",
+  "project_id": "fixture-safe-write",
+  "project_name": "Fixture Safe Write",
+  "project_kind": "fixture",
+  "workspace_root": "tests/fixtures/safe_execution_workspace",
+  "execution_mode": "fixture_execution",
+  "safe_execution_enabled": true,
+  "allowed_read_paths": [
+    "tests/fixtures/safe_execution_workspace/**"
+  ],
+  "allowed_write_paths": [
+    "tests/fixtures/safe_execution_workspace/**"
+  ],
+  "forbidden_paths": [
+    "D:/IdeaProjects/rtms-order-service/**",
+    "D:/IdeaProjects/tms/**",
+    "D:/IdeaProjects/cstar-rtms-web/**",
+    "RTMS/**",
+    "TMS/**",
+    "cstar-rtms-web/**",
+    ".git/**",
+    ".env",
+    "secrets/**"
+  ],
+  "rollback_enabled": true,
+  "validation_commands": [
+    "fixture_file_check",
+    "fixture_diff_check"
+  ],
+  "safety_note": "Fixture execution is not production execution and grants no real project permission."
+}

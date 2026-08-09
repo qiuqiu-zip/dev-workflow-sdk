@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Workflow SDK Interface"
+  short_description: "Run Agent Workflow SDK chat and dogfood checks safely."
+  default_prompt: "Use $agent-workflow-sdk-interface to run the AI-200 one-click dogfood."

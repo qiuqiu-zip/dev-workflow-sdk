@@ -1,0 +1,49 @@
+{
+  "entry": "plan",
+  "max_stage_runs": 5,
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions.",
+    "purpose": "Local codex-readonly-check contract-smoke demo. The default check command uses --fake and does not call real Codex.",
+    "real_codex_call_requires": "Explicit user authorization, installed optional extra, authentication, --use-python-sdk, --allow-external-api, and a stage that declares requires_external_api=true."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["plan"],
+      "allowed_artifact_schemas": ["investigation_plan"],
+      "on": {
+        "success": "investigate"
+      }
+    },
+    "investigate": {
+      "role": "investigator",
+      "runner": "codex_readonly",
+      "sandbox": "read_only",
+      "inputs": ["plan-plan"],
+      "outputs": ["code_investigation"],
+      "allowed_artifact_schemas": ["code_investigation"],
+      "on": {
+        "success": "final_report",
+        "failed": "needs_human"
+      }
+    },
+    "final_report": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["investigate-code_investigation"],
+      "outputs": ["final_report"],
+      "allowed_artifact_schemas": ["final_report"],
+      "on": {
+        "success": "done"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}

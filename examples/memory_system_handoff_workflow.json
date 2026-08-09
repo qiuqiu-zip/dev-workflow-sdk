@@ -1,0 +1,74 @@
+{
+  "name": "memory-system-handoff",
+  "entry": "plan",
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "deterministic_planner",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_snapshot",
+        "memory_pack"
+      ],
+      "outputs": [
+        "investigation_plan"
+      ],
+      "allowed_artifact_schemas": [
+        "investigation_plan"
+      ]
+    },
+    "investigate": {
+      "role": "investigator",
+      "runner": "codex_readonly",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_snapshot",
+        "memory_pack",
+        "plan-investigation_plan"
+      ],
+      "outputs": [
+        "code_investigation"
+      ],
+      "allowed_artifact_schemas": [
+        "code_investigation",
+        "blocked_report",
+        "incomplete_report"
+      ],
+      "on": {
+        "success": "plan_changes",
+        "needs_human": "done",
+        "failed": "done"
+      }
+    },
+    "plan_changes": {
+      "role": "change_planner",
+      "runner": "change_plan",
+      "sandbox": "read_only",
+      "inputs": [
+        "requirement_snapshot",
+        "memory_pack",
+        "investigate-code_investigation"
+      ],
+      "outputs": [
+        "change_plan"
+      ],
+      "allowed_artifact_schemas": [
+        "change_plan",
+        "blocked_report"
+      ],
+      "requires_approval": true,
+      "on": {
+        "success": "done",
+        "needs_human": "done",
+        "failed": "done"
+      }
+    },
+    "done": {
+      "role": "reporter",
+      "runner": "mock",
+      "sandbox": "none",
+      "inputs": [],
+      "outputs": []
+    }
+  }
+}

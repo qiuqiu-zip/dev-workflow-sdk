@@ -1,0 +1,23 @@
+{
+  "task_id": "delivery-sql-source",
+  "artifact_id": "requirement_snapshot",
+  "stage_id": "input",
+  "name": "requirement_snapshot",
+  "kind": "requirement_snapshot",
+  "schema": "requirement_snapshot",
+  "content": {
+    "source": "fixture",
+    "summary": "Update config table data.",
+    "requirement_details": "Generate SQL to update ref_config rows for a configuration table data fix.",
+    "acceptance_criteria": [
+      "Do not execute SQL",
+      "Generate precheck, change, verify, and rollback SQL"
+    ],
+    "feature_keywords": [
+      "sql",
+      "config table",
+      "ref_config"
+    ]
+  },
+  "metadata": {}
+}

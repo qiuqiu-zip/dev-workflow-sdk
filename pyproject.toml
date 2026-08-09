@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-workflow-control-plane"
+version = "0.1.1"
+description = "A control plane for agent workflow state, handoffs, acceptance, and safe workspace isolation."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Agent Workflow Control Plane contributors" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+codex = ["openai-codex"]
+dev = ["pytest"]
+
+[project.scripts]
+agent-workflow = "agent_workflow_sdk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_workflow_sdk = ["py.typed"]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+pythonpath = ["src"]
+testpaths = ["tests"]

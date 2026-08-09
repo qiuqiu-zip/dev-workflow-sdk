@@ -1,0 +1,30 @@
+{
+  "entry": "plan",
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["plan"],
+      "allowed_artifact_schemas": ["investigation_plan"],
+      "on": {
+        "success": "execute"
+      }
+    },
+    "execute": {
+      "role": "executor",
+      "runner": "mock",
+      "sandbox": "workspace_write",
+      "inputs": ["plan-plan"],
+      "outputs": ["implementation"],
+      "allowed_artifact_schemas": ["implementation_result"],
+      "on": {
+        "success": "done"
+      }
+    },
+    "done": {}
+  }
+}

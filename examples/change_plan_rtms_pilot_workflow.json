@@ -1,0 +1,26 @@
+{
+  "entry": "plan_changes",
+  "max_stage_runs": 2,
+  "metadata": {
+    "purpose": "Plan-only pilot workflow. It consumes seeded requirement_snapshot and code_investigation artifacts and produces a reviewable change_plan without workspace writes or external calls."
+  },
+  "stages": {
+    "plan_changes": {
+      "role": "change_planner",
+      "runner": "change_planner",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot", "investigate-code_investigation"],
+      "outputs": ["change_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["change_plan", "blocked_report"],
+      "on": {
+        "success": "done",
+        "failed": "needs_human"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}

@@ -1,0 +1,9 @@
+﻿__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.uv-cache/
+.env
+.env.*
+test-workspace-*/
+.awf-*/

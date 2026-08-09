@@ -1,0 +1,38 @@
+{
+  "task_id": "execution-plan-fixture",
+  "artifact_id": "plan_changes-change_plan",
+  "stage_id": "plan_changes",
+  "name": "change_plan",
+  "kind": "change_plan",
+  "schema": "change_plan",
+  "content": {
+    "summary": "Modify user validation logic.",
+    "scope": "User validation only.",
+    "target_files": [
+      "src/main/java/UserService.java",
+      "src/main/java/Validator.java"
+    ],
+    "changes": [
+      {
+        "target_file": "src/main/java/UserService.java",
+        "description": "Call the shared validator before accepting user updates."
+      },
+      {
+        "target_file": "src/main/java/Validator.java",
+        "description": "Add reusable validation checks."
+      }
+    ],
+    "validation_plan": [
+      "Run UserServiceTest"
+    ],
+    "rollback_plan": [
+      "revert patch"
+    ],
+    "risks": [
+      "Validation behavior may reject previously accepted invalid input."
+    ],
+    "approval_required": true,
+    "next_stage": "HumanApproval"
+  },
+  "metadata": {}
+}

@@ -1,0 +1,223 @@
+{
+  "entry": "delivery_router",
+  "max_stage_runs": 10,
+  "metadata": {
+    "fixture": "delivery_gate_skeleton",
+    "business_repository_write": false,
+    "purpose": "Read-only delivery, approval, decision, and execution-gate contract skeleton."
+  },
+  "stages": {
+    "delivery_router": {
+      "role": "delivery_router",
+      "runner": "delivery_router",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot", "change_plan-change_plan"],
+      "outputs": [
+        "delivery_plan_router",
+        "delivery_plan",
+        "execution_plan",
+        "sql_delivery_plan",
+        "analysis_delivery_plan",
+        "blocked_report"
+      ],
+      "allowed_artifact_schemas": [
+        "delivery_plan_router",
+        "delivery_plan",
+        "execution_plan",
+        "sql_delivery_plan",
+        "analysis_delivery_plan",
+        "blocked_report"
+      ],
+      "on": {
+        "success": "approval_request",
+        "failed": "blocked"
+      }
+    },
+    "approval_request": {
+      "role": "approval_requester",
+      "runner": "approval_request",
+      "sandbox": "read_only",
+      "inputs": ["delivery_router-delivery_plan"],
+      "outputs": ["approval_request", "blocked_report"],
+      "allowed_artifact_schemas": ["approval_request", "blocked_report"],
+      "on": {
+        "success": "human_approval",
+        "needs_human": "human_approval",
+        "failed": "blocked"
+      }
+    },
+    "human_approval": {
+      "role": "approver",
+      "runner": "human_approval",
+      "sandbox": "read_only",
+      "requires_approval": true,
+      "inputs": ["approval_request-approval_request"],
+      "outputs": ["human_approval_record"],
+      "allowed_artifact_schemas": ["human_approval_record"],
+      "on": {
+        "success": "approval_decision",
+        "failed": "blocked"
+      }
+    },
+    "approval_decision": {
+      "role": "approval_decider",
+      "runner": "approval_decision",
+      "sandbox": "read_only",
+      "inputs": [
+        "approval_request-approval_request",
+        "human_approval-human_approval_record"
+      ],
+      "outputs": ["approval_decision", "blocked_report"],
+      "allowed_artifact_schemas": ["approval_decision", "blocked_report"],
+      "on": {
+        "success": "execution_gate",
+        "failed": "blocked"
+      }
+    },
+    "execution_gate": {
+      "role": "execution_gatekeeper",
+      "runner": "execution_gate",
+      "sandbox": "read_only",
+      "inputs": [
+        "delivery_router-delivery_plan",
+        "approval_request-approval_request",
+        "approval_decision-approval_decision"
+      ],
+      "outputs": ["execution_gate", "blocked_report"],
+      "allowed_artifact_schemas": ["execution_gate", "blocked_report"],
+      "on": {
+        "success": "safe_execution_run",
+        "failed": "blocked"
+      }
+    },
+    "safe_execution_run": {
+      "role": "safe_execution_runner",
+      "runner": "safe_execution_runner",
+      "sandbox": "read_only",
+      "inputs": ["execution_gate-execution_gate"],
+      "outputs": ["safe_execution_run", "blocked_report"],
+      "allowed_artifact_schemas": ["safe_execution_run", "blocked_report"],
+      "metadata": {
+        "simulation_only": true,
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "validation_report",
+        "failed": "blocked"
+      }
+    },
+    "validation_report": {
+      "role": "validator",
+      "runner": "simulation_validation",
+      "sandbox": "read_only",
+      "inputs": ["safe_execution_run-safe_execution_run"],
+      "outputs": ["validation_report", "blocked_report"],
+      "allowed_artifact_schemas": ["validation_report", "blocked_report"],
+      "metadata": {
+        "simulation_only": true,
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "rollback_verification",
+        "failed": "execution_failure_report"
+      }
+    },
+    "rollback_verification": {
+      "role": "rollback_verifier",
+      "runner": "fixture_rollback_verification",
+      "sandbox": "read_only",
+      "inputs": ["safe_execution_run-safe_execution_run"],
+      "outputs": ["rollback_verification", "blocked_report"],
+      "allowed_artifact_schemas": ["rollback_verification", "blocked_report"],
+      "metadata": {
+        "simulation_only": false,
+        "fixture_only": true,
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "reviewer_report",
+        "failed": "execution_failure_report"
+      }
+    },
+    "execution_failure_report": {
+      "role": "failure_reporter",
+      "runner": "execution_failure_report",
+      "sandbox": "read_only",
+      "inputs": [
+        "safe_execution_run-safe_execution_run",
+        "validation_report-validation_report",
+        "rollback_verification-blocked_report"
+      ],
+      "outputs": ["execution_failure_report", "blocked_report"],
+      "allowed_artifact_schemas": ["execution_failure_report", "blocked_report"],
+      "metadata": {
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "recovery_plan",
+        "failed": "blocked"
+      }
+    },
+    "recovery_plan": {
+      "role": "recovery_planner",
+      "runner": "recovery_plan",
+      "sandbox": "read_only",
+      "inputs": ["execution_failure_report-execution_failure_report"],
+      "outputs": ["recovery_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["recovery_plan", "blocked_report"],
+      "metadata": {
+        "workspace_write_performed": false,
+        "recovery_plan_only": true
+      },
+      "on": {
+        "success": "final_conclusion",
+        "failed": "blocked"
+      }
+    },
+    "reviewer_report": {
+      "role": "reviewer",
+      "runner": "simulation_reviewer",
+      "sandbox": "read_only",
+      "inputs": [
+        "safe_execution_run-safe_execution_run",
+        "validation_report-validation_report",
+        "rollback_verification-rollback_verification"
+      ],
+      "outputs": ["reviewer_report", "blocked_report"],
+      "allowed_artifact_schemas": ["reviewer_report", "blocked_report"],
+      "metadata": {
+        "simulation_only": true,
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "final_conclusion",
+        "failed": "blocked"
+      }
+    },
+    "final_conclusion": {
+      "role": "reporter",
+      "runner": "final_conclusion",
+      "sandbox": "read_only",
+      "inputs": [
+        "safe_execution_run-safe_execution_run",
+        "validation_report-validation_report",
+        "reviewer_report-reviewer_report"
+      ],
+      "outputs": ["final_conclusion", "blocked_report"],
+      "allowed_artifact_schemas": ["final_conclusion", "blocked_report"],
+      "metadata": {
+        "simulation_only": true,
+        "workspace_write_performed": false
+      },
+      "on": {
+        "success": "done",
+        "failed": "blocked"
+      }
+    },
+    "blocked": {
+      "terminal": true,
+      "status": "failed"
+    },
+    "done": {}
+  }
+}

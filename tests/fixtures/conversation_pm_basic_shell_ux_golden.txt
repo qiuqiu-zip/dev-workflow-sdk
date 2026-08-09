@@ -1,0 +1,4 @@
+Please describe a readonly requirement
+Hello. I can help turn a readonly requirement
+Chat commands:
+Screen cleared. Session state is still preserved.

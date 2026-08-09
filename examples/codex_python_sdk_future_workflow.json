@@ -1,0 +1,28 @@
+{
+  "entry": "investigate_with_codex",
+  "max_stage_runs": 3,
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions.",
+    "purpose": "Documentation-only future workflow. The default CLI does not register or run codex_python_readonly.",
+    "real_codex_call_requires": "Explicit user authorization, installed optional extra, authentication, and external API boundary approval."
+  },
+  "stages": {
+    "investigate_with_codex": {
+      "role": "investigator",
+      "runner": "codex_python_readonly",
+      "sandbox": "read_only",
+      "outputs": ["code_investigation"],
+      "allowed_artifact_schemas": ["code_investigation"],
+      "requires_external_api": true,
+      "on": {
+        "success": "done",
+        "failed": "needs_human"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}

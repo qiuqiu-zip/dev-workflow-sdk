@@ -1,0 +1,75 @@
+{
+  "entry": "plan",
+  "max_stage_runs": 10,
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["plan"],
+      "allowed_artifact_schemas": ["investigation_plan"],
+      "on": {
+        "success": "investigate"
+      }
+    },
+    "investigate": {
+      "role": "investigator",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["plan-plan"],
+      "outputs": ["findings"],
+      "allowed_artifact_schemas": ["code_investigation"],
+      "on": {
+        "success": "execute"
+      }
+    },
+    "execute": {
+      "role": "executor",
+      "runner": "mock",
+      "sandbox": "workspace_write",
+      "inputs": ["investigate-findings"],
+      "outputs": ["implementation"],
+      "allowed_artifact_schemas": ["implementation_result"],
+      "on": {
+        "success": "review"
+      }
+    },
+    "review": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["execute-implementation"],
+      "outputs": ["acceptance"],
+      "allowed_artifact_schemas": ["acceptance_review"],
+      "on": {
+        "success": "browser_test"
+      }
+    },
+    "browser_test": {
+      "role": "browser_tester",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["review-acceptance"],
+      "outputs": ["browser_result"],
+      "allowed_artifact_schemas": ["browser_test_result"],
+      "on": {
+        "success": "final_report"
+      }
+    },
+    "final_report": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["browser_test-browser_result"],
+      "outputs": ["final_report"],
+      "allowed_artifact_schemas": ["final_report"],
+      "on": {
+        "success": "done"
+      }
+    },
+    "done": {}
+  }
+}

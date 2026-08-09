@@ -1,0 +1,39 @@
+{
+  "entry": "plan",
+  "max_stage_runs": 4,
+  "metadata": {
+    "purpose": "Minimal local read-only MVP workflow. It uses a seeded requirement_snapshot, deterministic planner, and fake Codex read-only handoff without real Codex or browser execution.",
+    "real_codex_call_requires": "Out of scope for this workflow."
+  },
+  "stages": {
+    "plan": {
+      "role": "planner",
+      "runner": "deterministic_planner",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot"],
+      "outputs": ["investigation_plan", "blocked_report"],
+      "allowed_artifact_schemas": ["investigation_plan", "blocked_report"],
+      "on": {
+        "success": "investigate",
+        "failed": "needs_human"
+      }
+    },
+    "investigate": {
+      "role": "investigator",
+      "runner": "codex_readonly",
+      "sandbox": "read_only",
+      "inputs": ["requirement_snapshot", "plan-investigation_plan"],
+      "outputs": ["code_investigation", "incomplete_report"],
+      "allowed_artifact_schemas": ["code_investigation", "incomplete_report"],
+      "on": {
+        "success": "done",
+        "failed": "needs_human"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}

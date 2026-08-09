@@ -1,0 +1,53 @@
+{
+  "entry": "plan_browser_test",
+  "max_stage_runs": 5,
+  "metadata": {
+    "graph_terms": "This workflow file is a graph definition; entries under stages are graph node definitions.",
+    "purpose": "Local codex-browser-check contract-smoke demo. The default check command uses --fake and does not open a browser.",
+    "real_browser_call_requires": "Explicit user authorization, browser and site permissions, authentication when needed, --use-codex-browser, --allow-browser, --allow-external-api, requires_browser=true, and Codex browser capability as the execution plane."
+  },
+  "stages": {
+    "plan_browser_test": {
+      "role": "planner",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "outputs": ["browser_plan"],
+      "allowed_artifact_schemas": ["investigation_plan"],
+      "on": {
+        "success": "browser_check"
+      }
+    },
+    "browser_check": {
+      "role": "browser_tester",
+      "runner": "codex_browser_fake",
+      "sandbox": "read_only",
+      "inputs": ["plan_browser_test-browser_plan"],
+      "outputs": ["browser_test_result"],
+      "allowed_artifact_schemas": ["browser_test_result"],
+      "metadata": {
+        "tested_url": "about:blank",
+        "note": "Fake mode only validates the browser_test_result contract; it does not open Chrome, call a browser plugin, or execute browser automation."
+      },
+      "on": {
+        "success": "final_report",
+        "failed": "needs_human"
+      }
+    },
+    "final_report": {
+      "role": "reviewer",
+      "runner": "mock",
+      "sandbox": "read_only",
+      "inputs": ["browser_check-browser_test_result"],
+      "outputs": ["final_report"],
+      "allowed_artifact_schemas": ["final_report"],
+      "on": {
+        "success": "done"
+      }
+    },
+    "needs_human": {
+      "terminal": true,
+      "status": "needs_human"
+    },
+    "done": {}
+  }
+}
